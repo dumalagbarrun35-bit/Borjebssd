@@ -1,0 +1,41 @@
+name: Build Hollow Watcher Mod (.jar)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Build and reobfuscate Forge 1.20.1 JAR
+        run: gradle build --no-daemon --stacktrace
+
+      - name: Upload ready-to-use .jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: The-Hollow-Watcher-Forge-1.20.1
+          path: build/libs/hollowwatcher-*.jar
+          if-no-files-found: error
+          retention-days: 90
